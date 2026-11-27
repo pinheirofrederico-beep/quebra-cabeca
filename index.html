@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quebra-Cabeça de Montar Peças</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 20%, #2a3f5a, #0d1621);
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      padding: 16px;
+    }
+
+    .game-wrapper {
+      background: rgba(18, 30, 44, 0.85);
+      backdrop-filter: blur(6px);
+      border-radius: 40px;
+      padding: 28px 32px 32px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      border: 1px solid #2e445b;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #d9e9ff;
+      font-size: 1.9rem;
+      text-align: center;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      text-shadow: 0 3px 0 #0a121b;
+    }
+
+    .subtitle {
+      color: #88a7c4;
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+      letter-spacing: 0.6px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #1b2b3b;
+      border-radius: 60px;
+      padding: 8px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 1px 0 #3e556b;
+      color: #cde4ff;
+    }
+
+    .stat .label {
+      color: #7f9cb8;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .stat .value {
+      font-weight: 700;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      min-width: 2.4ch;
+      text-align: center;
+    }
+
+    .difficulty-selector {
+      display: flex;
+      gap: 8px;
+      background: #15222f;
+      padding: 6px;
+      border-radius: 60px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    .diff-btn {
+      background: transparent;
+      border: none;
+      color: #98b7d4;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 18px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.4px;
+    }
+
+    .diff-btn.active {
+      background: #2f4a62;
+      color: #ecf5ff;
+      box-shadow: 0 2px 0 #0e1922, 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .diff-btn:hover:not(.active) {
+      background: #1f3142;
+      color: #d2e5f8;
+    }
+
+    .play-area {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    /* ===== TABULEIRO ===== */
+    .board-section {
+      flex: 1 1 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .board-label, .tray-label {
+      color: #8fb3d3;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .board {
+      display: grid;
+      gap: 4px;
+      background: #0c1822;
+      padding: 12px;
+      border-radius: 28px;
+      box-shadow: inset 0 0 14px #00000099, 0 10px 0 #060d14, 0 12px 22px rgba(0,0,0,0.6);
+      width: min(62vw, 420px);
+      aspect-ratio: 1 / 1;
+    }
+
+    .board .slot {
+      background: #162633;
+      border-radius: 10px;
+      box-shadow: inset 0 0 0 2px #213649, inset 0 4px 8px #00000066;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      aspect-ratio: 1 / 1;
+      transition: background 0.15s;
+    }
+
+    .board .slot.drop-hover {
+      background: #1f3a4f;
+      box-shadow: inset 0 0 0 3px #4a8fc7, inset 0 4px 8px #00000066;
+    }
+
+    .board .slot.filled {
+      background: #10212e;
+      box-shadow: inset 0 0 0 1px #2e4b63, 0 0 0 1px #3a5d79;
+    }
+
+    .board .slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    /* ===== BANDEJA DE PEÇAS ===== */
+    .tray-section {
+      flex: 1 1 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 260px;
+    }
+
+    .tray {
+      display: grid;
+      gap: 8px;
+      background: #11222e;
+      padding: 14px;
+      border-radius: 28px;
+      box-shadow: inset 0 0 12px #00000099, 0 8px 0 #08121a;
+      width: min(46vw, 340px);
+      aspect-ratio: 1 / 1;
+      align-content: start;
+      overflow-y: auto;
+      transition: background 0.15s;
+    }
+
+    .tray img.piece {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: grab;
+      display: block;
+      transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
+      box-shadow: 0 3px 0 #0a141c, 0 4px 10px rgba(0,0,0,0.5);
+      border: 1px solid #3d5f7d;
+      aspect-ratio: 1 / 1;
+    }
+
+    .tray img.piece:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.12);
+      box-shadow: 0 6px 0 #0a141c, 0 8px 16px rgba(0,0,0,0.6);
+    }
+
+    .tray img.piece:active {
+      cursor: grabbing;
+      transform: scale(0.96);
+    }
+
+    .tray-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4a6b88;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 20px;
+      grid-column: 1 / -1;
+      font-style: italic;
+    }
+
+    /* ===== CONTROLES ===== */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button.action {
+      background: #2b4055;
+      border: 1px solid #4f6d89;
+      color: #ecf5ff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 13px 34px;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5);
+      transition: all 0.07s;
+      letter-spacing: 0.6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button.action:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5);
+    }
+
+    button.action.primary {
+      background: #2f6a4a;
+      border-color: #4a9e6f;
+    }
+
+    button.action.primary:hover {
+      background: #3a7f59;
+    }
+
+    button.action.secondary:hover {
+      background: #34516b;
+    }
+
+    .victory-banner {
+      text-align: center;
+      color: #ffe08a;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-top: 18px;
+      min-height: 44px;
+      text-shadow: 0 0 18px #ffb347;
+      letter-spacing: 1.5px;
+      transition: opacity 0.3s;
+    }
+
+    /* ===== RESPONSIVO ===== */
+    @media (max-width: 780px) {
+      .game-wrapper { padding: 20px 18px 26px; }
+      .play-area { gap: 20px; }
+      .board { width: 82vw; max-width: 400px; }
+      .tray { width: 82vw; max-width: 360px; }
+      h1 { font-size: 1.5rem; }
+      .stat { padding: 6px 16px; }
+      .stat .value { font-size: 1.1rem; }
+      button.action { padding: 11px 24px; font-size: 0.95rem; }
+      .diff-btn { padding: 6px 12px; font-size: 0.8rem; }
+    }
+
+    @media (max-width: 480px) {
+      .top-bar { flex-direction: column; align-items: stretch; }
+      .difficulty-selector { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <h1>🧩 Quebra-Cabeça de Montar Peças</h1>
+    <p class="subtitle">Arraste as peças da bandeja para o tabuleiro até completar a imagem</p>
+
+    <div class="top-bar">
+      <div class="stats">
+        <div class="stat">
+          <span class="label">Movimentos</span>
+          <span class="value" id="moveCounter">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">Tempo</span>
+          <span class="value" id="timerDisplay">0:00</span>
+        </div>
+        <div class="stat">
+          <span class="label">Peças</span>
+          <span class="value" id="piecesDisplay">0/9</span>
+        </div>
+      </div>
+
+      <div class="difficulty-selector" id="difficultySelector">
+        <button class="diff-btn" data-size="3">3×3</button>
+        <button class="diff-btn active" data-size="4">4×4</button>
+        <button class="diff-btn" data-size="5">5×5</button>
+      </div>
+    </div>
+
+    <div class="play-area">
+      <div class="board-section">
+        <div class="board-label">Tabuleiro</div>
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="tray-section">
+        <div class="tray-label">Peças</div>
+        <div class="tray" id="tray"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="action primary" id="newGameBtn">🔀 Novo Jogo</button>
+      <button class="action secondary" id="shuffleBtn">🎲 Reembaralhar</button>
+    </div>
+
+    <div class="victory-banner" id="victoryMessage"></div>
+  </div>
+
+  <script>
+    (function() {
+      // ===================== CONFIGURAÇÃO =====================
+      const IMAGE_URL = 'https://picsum.photos/id/1043/600/600'; // imagem aleatória bonita
+      // Fallback local caso a imagem não carregue (gradiente colorido como peça)
+      
+      // Estado do jogo
+      let gridSize = 4;                // 3, 4 ou 5
+      let totalPieces = gridSize * gridSize;
+      let placedPieces = 0;            // quantas peças já foram encaixadas
+      let moves = 0;
+      let timerInterval = null;
+      let timerSeconds = 0;
+      let gameActive = false;
+      let gameSolved = false;
+      let imageLoaded = false;
+      let imageElement = null;
+
+      // Dados das peças
+      let pieces = [];                 // { id, row, col, placed }
+      let boardState = [];             // índices de peças colocadas em cada slot (null se vazio) - array de gridSize*gridSize
+      // Mapa rápido: id da peça -> objeto
+
+      // Elementos DOM
+      const boardEl = document.getElementById('board');
+      const trayEl = document.getElementById('tray');
+      const moveCounterEl = document.getElementById('moveCounter');
+      const timerDisplayEl = document.getElementById('timerDisplay');
+      const piecesDisplayEl = document.getElementById('piecesDisplay');
+      const victoryMessageEl = document.getElementById('victoryMessage');
+      const newGameBtn = document.getElementById('newGameBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const difficultySelector = document.getElementById('difficultySelector');
+
+      // ===================== CARREGAMENTO DA IMAGEM =====================
+      function loadImage() {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'Anonymous';
+          img.onload = () => {
+            imageElement = img;
+            imageLoaded = true;
+            resolve(true);
+          };
+          img.onerror = () => {
+            console.warn('Falha ao carregar imagem remota, usando fallback canvas.');
+            // Cria uma imagem fallback com gradiente
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 600, 600);
+            grad.addColorStop(0, '#4a90e2');
+            grad.addColorStop(0.5, '#8e44ad');
+            grad.addColorStop(1, '#e74c3c');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 600, 600);
+            // Desenha algumas formas para dar textura
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            for (let i = 0; i < 40; i++) {
+              ctx.beginPath();
+              ctx.arc(Math.random()*600, Math.random()*600, Math.random()*80+20, 0, Math.PI*2);
+              ctx.fill();
+            }
+            const fallbackImg = new Image();
+            fallbackImg.onload = () => {
+              imageElement = fallbackImg;
+              imageLoaded = true;
+              resolve(true);
+            };
+            fallbackImg.src = canvas.toDataURL();
+          };
+          img.src = IMAGE_URL;
+        });
+      }
+
+      // ===================== GERAÇÃO DE PEÇAS (RECORTES) =====================
+      // Gera uma peça como dataURL recortando a imagem base
+      function createPieceImage(row, col, gridN) {
+        const canvas = document.createElement('canvas');
+        const pieceSize = 200; // resolução interna da peça
+        canvas.width = pieceSize;
+        canvas.height = pieceSize;
+        const ctx = canvas.getContext('2d');
+
+        // Calcula a região da imagem original correspondente
+        const srcW = imageElement.naturalWidth || imageElement.width;
+        const srcH = imageElement.naturalHeight || imageElement.height;
+        const cellW = srcW / gridN;
+        const cellH = srcH / gridN;
+
+        const sx = col * cellW;
+        const sy = row * cellH;
+
+        ctx.drawImage(imageElement, sx, sy, cellW, cellH, 0, 0, pieceSize, pieceSize);
+
+        // Adiciona uma borda sutil para destacar a peça
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, pieceSize-2, pieceSize-2);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      // ===================== ESTADO INICIAL =====================
+      function buildPiecesAndBoard() {
+        // Limpa estados
+        pieces = [];
+        boardState = new Array(totalPieces).fill(null);
+        placedPieces = 0;
+        moves = 0;
+        updateMoveDisplay();
+        updatePiecesDisplay();
+
+        // Cria as peças (embaralhadas)
+        const allPieces = [];
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            allPieces.push({
+              id: r * gridSize + c,
+              row: r,
+              col: c,
+              placed: false,
+            });
+          }
+        }
+
+        // Embaralha a ordem das peças na bandeja
+        const shuffled = [...allPieces];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        pieces = shuffled;
+      }
+
+      // ===================== RENDERIZAÇÃO =====================
+      function renderBoard() {
+        boardEl.innerHTML = '';
+        boardEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+        for (let i = 0; i < totalPieces; i++) {
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.dataset.slotIndex = i;
+
+          const pieceId = boardState[i];
+          if (pieceId !== null) {
+            // Peça colocada: encontra a peça e renderiza a imagem
+            const piece = pieces.find(p => p.id === pieceId);
+            if (piece) {
+              slot.classList.add('filled');
+              const img = document.createElement('img');
+              img.src = createPieceImage(piece.row, piece.col, gridSize);
+              img.alt = `Peça ${piece.id + 1}`;
+              slot.appendChild(img);
+            }
+          }
+
+          // Eventos de drop
+          slot.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!gameSolved) {
+              slot.classList.add('drop-hover');
+            }
+          });
+          slot.addEventListener('dragleave', () => {
+            slot.classList.remove('drop-hover');
+          });
+          slot.addEventListener('drop', (e) => {
+            e.preventDefault();
+            slot.classList.remove('drop-hover');
+            if (gameSolved) return;
+
+            const pieceId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            if (isNaN(pieceId)) return;
+
+            handleDrop(pieceId, i);
+          });
+
+          boardEl.appendChild(slot);
+        }
+      }
+
+      function renderTray() {
+        trayEl.innerHTML = '';
+        // Ajusta colunas do tray para algo razoável (ex: 3 colunas)
+        const trayCols = Math.min(gridSize, 4);
+        trayEl.style.gridTemplateColumns = `repeat(${trayCols}, 1fr)`;
+
+        const unplaced = pieces.filter(p => !p.placed);
+        if (unplaced.length === 0) {
+          trayEl.innerHTML = '<div class="tray-empty">Todas as peças foram colocadas! 🎉</div>';
+          return;
+        }
+
+        // Ordena por id para consistência visual (opcional: manter embaralhado)
+        // Aqui mantemos a ordem embaralhada original para o jogador ter que procurar
+        pieces.forEach(piece => {
+          if (piece.placed) return;
+
+          const img = document.createElement('img');
+          img.className = 'piece';
+          img.src = createPieceImage(piece.row, piece.col, gridSize);
+          img.alt = `Peça ${piece.id + 1}`;
+          img.dataset.pieceId = piece.id;
+          img.draggable = true;
+
+          img.addEventListener('dragstart', (e) => {
+            if (gameSolved) {
+              e.preventDefault();
+              return;
+            }
+            e.dataTransfer.setData('text/plain', piece.id);
+            e.dataTransfer.effectAllowed = 'move';
+          });
+
+          // Toque / clique para acessibilidade (opcional: selecionar peça)
+          // Mas o foco é drag and drop. Para mobile, vamos adicionar suporte a toque
+          img.addEventListener('touchstart', handleTouchStart, { passive: false });
+          img.addEventListener('touchmove', handleTouchMove, { passive: false });
+          img.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+          trayEl.appendChild(img);
+        });
+      }
+
+      // ===================== LÓGICA DE JOGO =====================
+      function handleDrop(pieceId, slotIndex) {
+        // Verifica se o slot já está ocupado
+        if (boardState[slotIndex] !== null) return;
+
+        // Encontra a peça
+        const piece = pieces.find(p => p.id === pieceId);
+        if (!piece || piece.placed) return;
+
+        // Verifica se o slot corresponde à posição correta da peça
+        // O slot index = row * gridSize + col
+        const correctSlot = piece.row * gridSize + piece.col;
+        if (slotIndex !== correctSlot) {
+          // Poderia dar feedback de erro, mas por enquanto apenas ignora
+          // Adiciona uma animação rápida de shake?
+          const slotEl = boardEl.querySelector(`[data-slot-index="${slotIndex}"]`);
+          if (slotEl) {
+            slotEl.style.transition = 'transform 0.1s';
+            slotEl.style.transform = 'translateX(4px)';
+            setTimeout(() => { slotEl.style.transform = 'translateX(-4px)'; }, 50);
+            setTimeout(() => { slotEl.style.transform = 'translateX(0)'; }, 100);
+          }
+          return;
+        }
+
+        // Coloca a peça
+        piece.placed = true;
+        boardState[slotIndex] = pieceId;
+        placedPieces++;
+        moves++;
+        updateMoveDisplay();
+        updatePiecesDisplay();
+
+        // Inicia timer no primeiro movimento
+        if (!gameActive && !gameSolved) {
+          gameActive = true;
+          startTimer();
+        }
+
+        // Re-renderiza
+        renderBoard();
+        renderTray();
+
+        // Verifica vitória
+        checkVictory();
+      }
+
+      // ===================== SUPORTE A TOQUE (MOBILE) =====================
+      let touchPieceId = null;
+      let touchGhost = null;
+
+      function handleTouchStart(e) {
+        if (gameSolved) return;
+        const pieceEl = e.currentTarget;
+        const pieceId = parseInt(pieceEl.dataset.pieceId, 10);
+        if (isNaN(pieceId)) return;
+        touchPieceId = pieceId;
+
+        // Cria um "fantasma" visual que segue o dedo
+        const rect = pieceEl.getBoundingClientRect();
+        touchGhost = pieceEl.cloneNode(true);
+        touchGhost.style.position = 'fixed';
+        touchGhost.style.left = rect.left + 'px';
+        touchGhost.style.top = rect.top + 'px';
+        touchGhost.style.width = rect.width + 'px';
+        touchGhost.style.height = rect.height + 'px';
+        touchGhost.style.opacity = '0.8';
+        touchGhost.style.pointerEvents = 'none';
+        touchGhost.style.zIndex = '1000';
+        touchGhost.style.transition = 'none';
+        touchGhost.style.borderRadius = '10px';
+        touchGhost.style.boxShadow = '0 12px 24px rgba(0,0,0,0.7)';
+        document.body.appendChild(touchGhost);
+        pieceEl.style.opacity = '0.3';
+
+        e.preventDefault();
+      }
+
+      function handleTouchMove(e) {
+        if (!touchGhost || touchPieceId === null) return;
+        const touch = e.touches[0];
+        if (!touch) return;
+        touchGhost.style.left = (touch.clientX - 40) + 'px';
+        touchGhost.style.top = (touch.clientY - 40) + 'px';
+        e.preventDefault();
+      }
+
+      function handleTouchEnd(e) {
+        if (!touchGhost || touchPieceId === null) return;
+        const touch = e.changedTouches[0];
+        if (!touch) {
+          cleanupTouch();
+          return;
+        }
+
+        // Esconde o fantasma para ver o elemento abaixo
+        touchGhost.style.display = 'none';
+        const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        touchGhost.style.display = '';
+
+        // Verifica se está sobre um slot do tabuleiro
+        const slot = elementBelow?.closest('.slot');
+        if (slot && slot.dataset.slotIndex !== undefined) {
+          const slotIndex = parseInt(slot.dataset.slotIndex, 10);
+          if (!isNaN(slotIndex)) {
+            handleDrop(touchPieceId, slotIndex);
+          }
+        }
+
+        cleanupTouch();
+        e.preventDefault();
+      }
+
+      function cleanupTouch() {
+        if (touchGhost && touchGhost.parentNode) {
+          touchGhost.parentNode.removeChild(touchGhost);
+        }
+        touchGhost = null;
+        touchPieceId = null;
+        // Restaura opacidade das peças da bandeja
+        document.querySelectorAll('.tray .piece').forEach(el => {
+          el.style.opacity = '';
+        });
+      }
+
+      // ===================== VITÓRIA =====================
+      function checkVictory() {
+        if (placedPieces === totalPieces && !gameSolved) {
+          gameSolved = true;
+          gameActive = false;
+          stopTimer();
+          victoryMessageEl.textContent = '✨ Parabéns! Quebra-cabeça montado! ✨';
+        }
+      }
+
+      // ===================== CONTADORES =====================
+      function updateMoveDisplay() {
+        moveCounterEl.textContent = moves;
+      }
+
+      function updatePiecesDisplay() {
+        piecesDisplayEl.textContent = `${placedPieces}/${totalPieces}`;
+      }
+
+      function formatTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${mins}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function updateTimerDisplay() {
+        timerDisplayEl.textContent = formatTime(timerSeconds);
+      }
+
+      function startTimer() {
+        if (timerInterval) return;
+        if (!gameActive || gameSolved) return;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerDisplay();
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timerSeconds = 0;
+        updateTimerDisplay();
+      }
+
+      // ===================== NOVO JOGO / REEMBARALHAR =====================
+      function newGame() {
+        // Reset states
+        stopTimer();
+        resetTimer();
+        gameActive = false;
+        gameSolved = false;
+        victoryMessageEl.textContent = '';
+        moves = 0;
+        placedPieces = 0;
+
+        // Reconstrói peças e tabuleiro
+        buildPiecesAndBoard();
+        renderBoard();
+        renderTray();
+        updateMoveDisplay();
+        updatePiecesDisplay();
+        updateTimerDisplay();
+      }
+
+      function shuffleGame() {
+        // Reembaralha apenas as peças não colocadas, mantendo as já colocadas
+        // (ou reinicia tudo? Aqui vamos reiniciar tudo para simplificar)
+        // Mas o botão "Reembaralhar" pode ser útil para trocar a ordem das peças restantes
+        // Vamos apenas embaralhar as peças não colocadas
+        if (gameSolved) {
+          newGame();
+          return;
+        }
+
+        const unplaced = pieces.filter(p => !p.placed);
+        // Embaralha in-place
+        for (let i = unplaced.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [unplaced[i], unplaced[j]] = [unplaced[j], unplaced[i]];
+        }
+        // Reorganiza array pieces mantendo as colocadas
+        const placed = pieces.filter(p => p.placed);
+        pieces = [...placed, ...unplaced];
+        renderTray();
+        // Reinicia timer? Não, mantém o tempo. Mas reseta a contagem de movimentos? Não.
+        // Apenas atualiza a bandeja.
+      }
+
+      // ===================== INICIALIZAÇÃO =====================
+      async function init() {
+        // Carrega a imagem primeiro
+        await loadImage();
+        // Define dificuldade inicial 4x4
+        setGridSize(4);
+        newGame();
+
+        // Eventos dos botões
+        newGameBtn.addEventListener('click', () => {
+          newGame();
+        });
+        shuffleBtn.addEventListener('click', () => {
+          shuffleGame();
+        });
+
+        // Seletor de dificuldade
+        difficultySelector.addEventListener('click', (e) => {
+          const btn = e.target.closest('.diff-btn');
+          if (!btn) return;
+          const size = parseInt(btn.dataset.size, 10);
+          if (isNaN(size) || size === gridSize) return;
+
+          // Atualiza classe ativa
+          document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          setGridSize(size);
+          newGame();
+        });
+      }
+
+      function setGridSize(size) {
+        gridSize = size;
+        totalPieces = gridSize * gridSize;
+      }
+
+      // Inicia quando o DOM estiver pronto
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      // Cleanup touch on window blur
+      window.addEventListener('blur', cleanupTouch);
+    })();
+  </script>
+</body>
+</html>

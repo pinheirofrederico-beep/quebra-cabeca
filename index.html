@@ -5,12 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quebra-Cabeça de Montar Peças</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 
     body {
       min-height: 100vh;
@@ -33,143 +28,44 @@
       width: 100%;
     }
 
-    h1 {
-      color: #d9e9ff;
-      font-size: 1.9rem;
-      text-align: center;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
-      text-shadow: 0 3px 0 #0a121b;
-    }
+    h1 { color: #d9e9ff; font-size: 1.9rem; text-align: center; margin-bottom: 8px; letter-spacing: 1px; text-shadow: 0 3px 0 #0a121b; }
+    .subtitle { color: #88a7c4; text-align: center; margin-bottom: 24px; font-size: 0.95rem; letter-spacing: 0.6px; }
 
-    .subtitle {
-      color: #88a7c4;
-      text-align: center;
-      margin-bottom: 24px;
-      font-size: 0.95rem;
-      letter-spacing: 0.6px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding: 0 4px;
-    }
-
-    .stats {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; padding: 0 4px; }
+    .stats { display: flex; gap: 16px; flex-wrap: wrap; }
 
     .stat {
-      background: #1b2b3b;
-      border-radius: 60px;
-      padding: 8px 22px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      background: #1b2b3b; border-radius: 60px; padding: 8px 22px;
+      display: flex; align-items: center; gap: 10px;
       box-shadow: inset 0 2px 6px rgba(0,0,0,0.5), 0 1px 0 #3e556b;
       color: #cde4ff;
     }
+    .stat .label { color: #7f9cb8; font-size: 0.85rem; font-weight: 500; }
+    .stat .value { font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; min-width: 2.4ch; text-align: center; }
 
-    .stat .label {
-      color: #7f9cb8;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
+    .difficulty-selector { display: flex; gap: 8px; background: #15222f; padding: 6px; border-radius: 60px; box-shadow: inset 0 2px 6px rgba(0,0,0,0.6); }
+    .diff-btn { background: transparent; border: none; color: #98b7d4; font-weight: 600; font-size: 0.9rem; padding: 8px 18px; border-radius: 40px; cursor: pointer; transition: all 0.15s; letter-spacing: 0.4px; }
+    .diff-btn.active { background: #2f4a62; color: #ecf5ff; box-shadow: 0 2px 0 #0e1922, 0 3px 8px rgba(0,0,0,0.4); }
+    .diff-btn:hover:not(.active) { background: #1f3142; color: #d2e5f8; }
 
-    .stat .value {
-      font-weight: 700;
-      font-size: 1.35rem;
-      font-variant-numeric: tabular-nums;
-      min-width: 2.4ch;
-      text-align: center;
-    }
+    .play-area { display: flex; gap: 28px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
 
-    .difficulty-selector {
-      display: flex;
-      gap: 8px;
-      background: #15222f;
-      padding: 6px;
-      border-radius: 60px;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
-    }
-
-    .diff-btn {
-      background: transparent;
-      border: none;
-      color: #98b7d4;
-      font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 18px;
-      border-radius: 40px;
-      cursor: pointer;
-      transition: all 0.15s;
-      letter-spacing: 0.4px;
-    }
-
-    .diff-btn.active {
-      background: #2f4a62;
-      color: #ecf5ff;
-      box-shadow: 0 2px 0 #0e1922, 0 3px 8px rgba(0,0,0,0.4);
-    }
-
-    .diff-btn:hover:not(.active) {
-      background: #1f3142;
-      color: #d2e5f8;
-    }
-
-    .play-area {
-      display: flex;
-      gap: 28px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-
-    /* ===== TABULEIRO ===== */
-    .board-section {
-      flex: 1 1 360px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .board-label, .tray-label {
-      color: #8fb3d3;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
+    .board-section { flex: 1 1 360px; display: flex; flex-direction: column; align-items: center; }
+    .board-label, .tray-label { color: #8fb3d3; font-size: 0.85rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
 
     .board {
-      display: grid;
-      gap: 4px;
-      background: #0c1822;
-      padding: 12px;
-      border-radius: 28px;
+      display: grid; gap: 4px; background: #0c1822; padding: 12px; border-radius: 28px;
       box-shadow: inset 0 0 14px #00000099, 0 10px 0 #060d14, 0 12px 22px rgba(0,0,0,0.6);
-      width: min(62vw, 420px);
-      aspect-ratio: 1 / 1;
+      width: min(62vw, 420px); aspect-ratio: 1 / 1;
+      position: relative;
     }
 
     .board .slot {
-      background: #162633;
-      border-radius: 10px;
+      background: #162633; border-radius: 10px;
       box-shadow: inset 0 0 0 2px #213649, inset 0 4px 8px #00000066;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      aspect-ratio: 1 / 1;
-      transition: background 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; aspect-ratio: 1 / 1;
+      transition: background 0.15s, box-shadow 0.15s;
     }
 
     .board .slot.drop-hover {
@@ -177,137 +73,86 @@
       box-shadow: inset 0 0 0 3px #4a8fc7, inset 0 4px 8px #00000066;
     }
 
-    .board .slot.filled {
-      background: #10212e;
-      box-shadow: inset 0 0 0 1px #2e4b63, 0 0 0 1px #3a5d79;
+    .board .slot.correct-hint {
+      box-shadow: inset 0 0 0 3px #4caf7a, inset 0 4px 8px #00000066;
     }
 
-    .board .slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-      pointer-events: none;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.06);
+    .board .slot.filled img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 10px;
+      display: block; pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1);
+      animation: pop 0.2s ease;
     }
 
-    /* ===== BANDEJA DE PEÇAS ===== */
-    .tray-section {
-      flex: 1 1 280px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 260px;
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
     }
+
+    .board .slot.error-shake {
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* ===== TABULEIRO ===== */
+    .board .slot.empty-slot {
+      cursor: pointer;
+    }
+
+    .board .slot.empty-slot:hover {
+      background: #1a2f40;
+    }
+
+    /* ===== BANDEJA ===== */
+    .tray-section { flex: 1 1 280px; display: flex; flex-direction: column; align-items: center; min-width: 260px; }
 
     .tray {
-      display: grid;
-      gap: 8px;
-      background: #11222e;
-      padding: 14px;
-      border-radius: 28px;
+      display: grid; gap: 8px; background: #11222e; padding: 14px; border-radius: 28px;
       box-shadow: inset 0 0 12px #00000099, 0 8px 0 #08121a;
-      width: min(46vw, 340px);
-      aspect-ratio: 1 / 1;
-      align-content: start;
-      overflow-y: auto;
+      width: min(46vw, 340px); aspect-ratio: 1 / 1;
+      align-content: start; overflow-y: auto;
       transition: background 0.15s;
     }
 
     .tray img.piece {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 10px;
-      cursor: grab;
-      display: block;
+      width: 100%; height: 100%; object-fit: cover; border-radius: 10px;
+      cursor: grab; display: block;
       transition: transform 0.12s, filter 0.12s, box-shadow 0.12s;
       box-shadow: 0 3px 0 #0a141c, 0 4px 10px rgba(0,0,0,0.5);
-      border: 1px solid #3d5f7d;
-      aspect-ratio: 1 / 1;
+      border: 1px solid #3d5f7d; aspect-ratio: 1 / 1;
     }
+    .tray img.piece:hover { transform: translateY(-3px) scale(1.03); filter: brightness(1.12); box-shadow: 0 6px 0 #0a141c, 0 8px 16px rgba(0,0,0,0.6); }
+    .tray img.piece:active { cursor: grabbing; transform: scale(0.96); }
+    .tray img.piece.selected { outline: 3px solid #4a8fc7; outline-offset: 2px; transform: translateY(-3px); }
 
-    .tray img.piece:hover {
-      transform: translateY(-3px) scale(1.03);
-      filter: brightness(1.12);
-      box-shadow: 0 6px 0 #0a141c, 0 8px 16px rgba(0,0,0,0.6);
-    }
-
-    .tray img.piece:active {
-      cursor: grabbing;
-      transform: scale(0.96);
-    }
-
-    .tray-empty {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #4a6b88;
-      font-size: 0.9rem;
-      text-align: center;
-      padding: 20px;
-      grid-column: 1 / -1;
-      font-style: italic;
-    }
+    .tray-empty { display: flex; align-items: center; justify-content: center; color: #4a6b88; font-size: 0.9rem; text-align: center; padding: 20px; grid-column: 1 / -1; font-style: italic; }
 
     /* ===== CONTROLES ===== */
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .controls { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 8px; }
 
     button.action {
-      background: #2b4055;
-      border: 1px solid #4f6d89;
-      color: #ecf5ff;
-      font-size: 1.05rem;
-      font-weight: 600;
-      padding: 13px 34px;
-      border-radius: 60px;
-      cursor: pointer;
-      box-shadow: 0 7px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5);
-      transition: all 0.07s;
-      letter-spacing: 0.6px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      background: #2b4055; border: 1px solid #4f6d89; color: #ecf5ff;
+      font-size: 1.05rem; font-weight: 600; padding: 13px 34px; border-radius: 60px;
+      cursor: pointer; box-shadow: 0 7px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5);
+      transition: all 0.07s; letter-spacing: 0.6px;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-
-    button.action:active {
-      transform: translateY(5px);
-      box-shadow: 0 2px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5);
-    }
-
-    button.action.primary {
-      background: #2f6a4a;
-      border-color: #4a9e6f;
-    }
-
-    button.action.primary:hover {
-      background: #3a7f59;
-    }
-
-    button.action.secondary:hover {
-      background: #34516b;
-    }
+    button.action:active { transform: translateY(5px); box-shadow: 0 2px 0 #0b141c, 0 6px 16px rgba(0,0,0,0.5); }
+    button.action.primary { background: #2f6a4a; border-color: #4a9e6f; }
+    button.action.primary:hover { background: #3a7f59; }
+    button.action.secondary:hover { background: #34516b; }
 
     .victory-banner {
-      text-align: center;
-      color: #ffe08a;
-      font-weight: 700;
-      font-size: 1.5rem;
-      margin-top: 18px;
-      min-height: 44px;
-      text-shadow: 0 0 18px #ffb347;
-      letter-spacing: 1.5px;
-      transition: opacity 0.3s;
+      text-align: center; color: #ffe08a; font-weight: 700; font-size: 1.5rem;
+      margin-top: 18px; min-height: 44px; text-shadow: 0 0 18px #ffb347;
+      letter-spacing: 1.5px; transition: opacity 0.3s;
     }
 
-    /* ===== RESPONSIVO ===== */
     @media (max-width: 780px) {
       .game-wrapper { padding: 20px 18px 26px; }
       .play-area { gap: 20px; }
@@ -329,24 +174,14 @@
 <body>
   <div class="game-wrapper">
     <h1>🧩 Quebra-Cabeça de Montar Peças</h1>
-    <p class="subtitle">Arraste as peças da bandeja para o tabuleiro até completar a imagem</p>
+    <p class="subtitle">Arraste as peças da bandeja para o tabuleiro — ou clique numa peça e depois no slot</p>
 
     <div class="top-bar">
       <div class="stats">
-        <div class="stat">
-          <span class="label">Movimentos</span>
-          <span class="value" id="moveCounter">0</span>
-        </div>
-        <div class="stat">
-          <span class="label">Tempo</span>
-          <span class="value" id="timerDisplay">0:00</span>
-        </div>
-        <div class="stat">
-          <span class="label">Peças</span>
-          <span class="value" id="piecesDisplay">0/9</span>
-        </div>
+        <div class="stat"><span class="label">Movimentos</span><span class="value" id="moveCounter">0</span></div>
+        <div class="stat"><span class="label">Tempo</span><span class="value" id="timerDisplay">0:00</span></div>
+        <div class="stat"><span class="label">Peças</span><span class="value" id="piecesDisplay">0/9</span></div>
       </div>
-
       <div class="difficulty-selector" id="difficultySelector">
         <button class="diff-btn" data-size="3">3×3</button>
         <button class="diff-btn active" data-size="4">4×4</button>
@@ -359,7 +194,6 @@
         <div class="board-label">Tabuleiro</div>
         <div class="board" id="board"></div>
       </div>
-
       <div class="tray-section">
         <div class="tray-label">Peças</div>
         <div class="tray" id="tray"></div>
@@ -376,28 +210,22 @@
 
   <script>
     (function() {
-      // ===================== CONFIGURAÇÃO =====================
-      const IMAGE_URL = 'https://picsum.photos/id/1043/600/600'; // imagem aleatória bonita
-      // Fallback local caso a imagem não carregue (gradiente colorido como peça)
-      
-      // Estado do jogo
-      let gridSize = 4;                // 3, 4 ou 5
-      let totalPieces = gridSize * gridSize;
-      let placedPieces = 0;            // quantas peças já foram encaixadas
+      const IMAGE_URL = 'https://picsum.photos/id/1043/600/600';
+
+      let gridSize = 4;
+      let totalPieces = 16;
+      let placedPieces = 0;
       let moves = 0;
       let timerInterval = null;
       let timerSeconds = 0;
       let gameActive = false;
       let gameSolved = false;
-      let imageLoaded = false;
       let imageElement = null;
 
-      // Dados das peças
-      let pieces = [];                 // { id, row, col, placed }
-      let boardState = [];             // índices de peças colocadas em cada slot (null se vazio) - array de gridSize*gridSize
-      // Mapa rápido: id da peça -> objeto
+      let pieces = [];                       // array de { id, row, col, placed }
+      let boardState = [];                   // null = vazio, senão é pieceId colocado ali
+      let selectedPieceId = null;            // para clique (mobile / acessibilidade)
 
-      // Elementos DOM
       const boardEl = document.getElementById('board');
       const trayEl = document.getElementById('tray');
       const moveCounterEl = document.getElementById('moveCounter');
@@ -408,22 +236,15 @@
       const shuffleBtn = document.getElementById('shuffleBtn');
       const difficultySelector = document.getElementById('difficultySelector');
 
-      // ===================== CARREGAMENTO DA IMAGEM =====================
+      // ===================== IMAGEM =====================
       function loadImage() {
         return new Promise((resolve) => {
           const img = new Image();
           img.crossOrigin = 'Anonymous';
-          img.onload = () => {
-            imageElement = img;
-            imageLoaded = true;
-            resolve(true);
-          };
+          img.onload = () => { imageElement = img; resolve(true); };
           img.onerror = () => {
-            console.warn('Falha ao carregar imagem remota, usando fallback canvas.');
-            // Cria uma imagem fallback com gradiente
             const canvas = document.createElement('canvas');
-            canvas.width = 600;
-            canvas.height = 600;
+            canvas.width = 600; canvas.height = 600;
             const ctx = canvas.getContext('2d');
             const grad = ctx.createLinearGradient(0, 0, 600, 600);
             grad.addColorStop(0, '#4a90e2');
@@ -431,86 +252,68 @@
             grad.addColorStop(1, '#e74c3c');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 600, 600);
-            // Desenha algumas formas para dar textura
             ctx.fillStyle = 'rgba(255,255,255,0.15)';
             for (let i = 0; i < 40; i++) {
               ctx.beginPath();
               ctx.arc(Math.random()*600, Math.random()*600, Math.random()*80+20, 0, Math.PI*2);
               ctx.fill();
             }
-            const fallbackImg = new Image();
-            fallbackImg.onload = () => {
-              imageElement = fallbackImg;
-              imageLoaded = true;
-              resolve(true);
-            };
-            fallbackImg.src = canvas.toDataURL();
+            const fallback = new Image();
+            fallback.onload = () => { imageElement = fallback; resolve(true); };
+            fallback.src = canvas.toDataURL();
           };
           img.src = IMAGE_URL;
         });
       }
 
-      // ===================== GERAÇÃO DE PEÇAS (RECORTES) =====================
-      // Gera uma peça como dataURL recortando a imagem base
-      function createPieceImage(row, col, gridN) {
-        const canvas = document.createElement('canvas');
-        const pieceSize = 200; // resolução interna da peça
-        canvas.width = pieceSize;
-        canvas.height = pieceSize;
-        const ctx = canvas.getContext('2d');
+      // Cache de imagens recortadas por (row,col)
+      const pieceImageCache = new Map();
+      function getPieceImageURL(row, col) {
+        const key = `${row}_${col}_${gridSize}`;
+        if (pieceImageCache.has(key)) return pieceImageCache.get(key);
 
-        // Calcula a região da imagem original correspondente
+        const canvas = document.createElement('canvas');
+        const size = 200;
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
         const srcW = imageElement.naturalWidth || imageElement.width;
         const srcH = imageElement.naturalHeight || imageElement.height;
-        const cellW = srcW / gridN;
-        const cellH = srcH / gridN;
-
-        const sx = col * cellW;
-        const sy = row * cellH;
-
-        ctx.drawImage(imageElement, sx, sy, cellW, cellH, 0, 0, pieceSize, pieceSize);
-
-        // Adiciona uma borda sutil para destacar a peça
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        const cellW = srcW / gridSize;
+        const cellH = srcH / gridSize;
+        ctx.drawImage(imageElement, col * cellW, row * cellH, cellW, cellH, 0, 0, size, size);
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
         ctx.lineWidth = 2;
-        ctx.strokeRect(1, 1, pieceSize-2, pieceSize-2);
+        ctx.strokeRect(1, 1, size-2, size-2);
 
-        return canvas.toDataURL('image/png');
+        const url = canvas.toDataURL('image/png');
+        pieceImageCache.set(key, url);
+        return url;
       }
 
-      // ===================== ESTADO INICIAL =====================
+      // ===================== ESTADO =====================
       function buildPiecesAndBoard() {
-        // Limpa estados
         pieces = [];
         boardState = new Array(totalPieces).fill(null);
         placedPieces = 0;
         moves = 0;
-        updateMoveDisplay();
-        updatePiecesDisplay();
+        selectedPieceId = null;
+        pieceImageCache.clear();
 
-        // Cria as peças (embaralhadas)
-        const allPieces = [];
         for (let r = 0; r < gridSize; r++) {
           for (let c = 0; c < gridSize; c++) {
-            allPieces.push({
-              id: r * gridSize + c,
-              row: r,
-              col: c,
-              placed: false,
-            });
+            pieces.push({ id: r * gridSize + c, row: r, col: c, placed: false });
           }
         }
-
-        // Embaralha a ordem das peças na bandeja
-        const shuffled = [...allPieces];
-        for (let i = shuffled.length - 1; i > 0; i--) {
+        // Embaralha apenas a ordem de exibição na bandeja
+        for (let i = pieces.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
         }
-        pieces = shuffled;
+        updateMoveDisplay();
+        updatePiecesDisplay();
       }
 
-      // ===================== RENDERIZAÇÃO =====================
+      // ===================== RENDER =====================
       function renderBoard() {
         boardEl.innerHTML = '';
         boardEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
@@ -522,36 +325,36 @@
 
           const pieceId = boardState[i];
           if (pieceId !== null) {
-            // Peça colocada: encontra a peça e renderiza a imagem
             const piece = pieces.find(p => p.id === pieceId);
             if (piece) {
-              slot.classList.add('filled');
               const img = document.createElement('img');
-              img.src = createPieceImage(piece.row, piece.col, gridSize);
+              img.src = getPieceImageURL(piece.row, piece.col);
               img.alt = `Peça ${piece.id + 1}`;
               slot.appendChild(img);
             }
+          } else {
+            slot.classList.add('empty-slot');
+            // Se há peça selecionada, permite clicar no slot para encaixar
+            slot.addEventListener('click', () => {
+              if (selectedPieceId !== null) {
+                tryPlacePiece(selectedPieceId, i);
+              }
+            });
           }
 
-          // Eventos de drop
+          // DnD
           slot.addEventListener('dragover', (e) => {
             e.preventDefault();
-            if (!gameSolved) {
-              slot.classList.add('drop-hover');
-            }
+            if (!gameSolved) slot.classList.add('drop-hover');
           });
-          slot.addEventListener('dragleave', () => {
-            slot.classList.remove('drop-hover');
-          });
+          slot.addEventListener('dragleave', () => slot.classList.remove('drop-hover'));
           slot.addEventListener('drop', (e) => {
             e.preventDefault();
             slot.classList.remove('drop-hover');
             if (gameSolved) return;
-
             const pieceId = parseInt(e.dataTransfer.getData('text/plain'), 10);
             if (isNaN(pieceId)) return;
-
-            handleDrop(pieceId, i);
+            tryPlacePiece(pieceId, i);
           });
 
           boardEl.appendChild(slot);
@@ -560,7 +363,6 @@
 
       function renderTray() {
         trayEl.innerHTML = '';
-        // Ajusta colunas do tray para algo razoável (ex: 3 colunas)
         const trayCols = Math.min(gridSize, 4);
         trayEl.style.gridTemplateColumns = `repeat(${trayCols}, 1fr)`;
 
@@ -570,29 +372,39 @@
           return;
         }
 
-        // Ordena por id para consistência visual (opcional: manter embaralhado)
-        // Aqui mantemos a ordem embaralhada original para o jogador ter que procurar
         pieces.forEach(piece => {
           if (piece.placed) return;
-
           const img = document.createElement('img');
           img.className = 'piece';
-          img.src = createPieceImage(piece.row, piece.col, gridSize);
+          if (selectedPieceId === piece.id) img.classList.add('selected');
+          img.src = getPieceImageURL(piece.row, piece.col);
           img.alt = `Peça ${piece.id + 1}`;
           img.dataset.pieceId = piece.id;
           img.draggable = true;
 
           img.addEventListener('dragstart', (e) => {
-            if (gameSolved) {
-              e.preventDefault();
-              return;
-            }
-            e.dataTransfer.setData('text/plain', piece.id);
+            if (gameSolved) { e.preventDefault(); return; }
+            e.dataTransfer.setData('text/plain', String(piece.id));
             e.dataTransfer.effectAllowed = 'move';
+            // limpa seleção por clique
+            selectedPieceId = null;
+            document.querySelectorAll('.tray img.piece.selected').forEach(el => el.classList.remove('selected'));
           });
 
-          // Toque / clique para acessibilidade (opcional: selecionar peça)
-          // Mas o foco é drag and drop. Para mobile, vamos adicionar suporte a toque
+          // Clique = selecionar peça
+          img.addEventListener('click', () => {
+            if (gameSolved) return;
+            if (selectedPieceId === piece.id) {
+              selectedPieceId = null;
+              img.classList.remove('selected');
+            } else {
+              selectedPieceId = piece.id;
+              document.querySelectorAll('.tray img.piece.selected').forEach(el => el.classList.remove('selected'));
+              img.classList.add('selected');
+            }
+          });
+
+          // Toque
           img.addEventListener('touchstart', handleTouchStart, { passive: false });
           img.addEventListener('touchmove', handleTouchMove, { passive: false });
           img.addEventListener('touchend', handleTouchEnd, { passive: false });
@@ -601,54 +413,53 @@
         });
       }
 
-      // ===================== LÓGICA DE JOGO =====================
-      function handleDrop(pieceId, slotIndex) {
-        // Verifica se o slot já está ocupado
-        if (boardState[slotIndex] !== null) return;
+      // ===================== LÓGICA DE ENCAIXE =====================
+      // Tenta colocar a peça no slot. Se for o slot correto, encaixa.
+      // Se for slot errado, dá feedback visual (shake) e não encaixa.
+      function tryPlacePiece(pieceId, slotIndex) {
+        if (gameSolved) return;
+        if (boardState[slotIndex] !== null) return; // ocupado
 
-        // Encontra a peça
         const piece = pieces.find(p => p.id === pieceId);
         if (!piece || piece.placed) return;
 
-        // Verifica se o slot corresponde à posição correta da peça
-        // O slot index = row * gridSize + col
         const correctSlot = piece.row * gridSize + piece.col;
-        if (slotIndex !== correctSlot) {
-          // Poderia dar feedback de erro, mas por enquanto apenas ignora
-          // Adiciona uma animação rápida de shake?
+
+        if (slotIndex === correctSlot) {
+          // ✓ Encaixe correto
+          piece.placed = true;
+          boardState[slotIndex] = piece.id;
+          placedPieces++;
+          moves++;
+          selectedPieceId = null;
+          updateMoveDisplay();
+          updatePiecesDisplay();
+
+          if (!gameActive && !gameSolved) {
+            gameActive = true;
+            startTimer();
+          }
+
+          renderBoard();
+          renderTray();
+          checkVictory();
+        } else {
+          // ✗ Slot errado — dá feedback
           const slotEl = boardEl.querySelector(`[data-slot-index="${slotIndex}"]`);
           if (slotEl) {
-            slotEl.style.transition = 'transform 0.1s';
-            slotEl.style.transform = 'translateX(4px)';
-            setTimeout(() => { slotEl.style.transform = 'translateX(-4px)'; }, 50);
-            setTimeout(() => { slotEl.style.transform = 'translateX(0)'; }, 100);
+            slotEl.classList.add('error-shake');
+            setTimeout(() => slotEl.classList.remove('error-shake'), 300);
           }
-          return;
+          // Pequena dica visual: brilha o slot correto
+          const correctEl = boardEl.querySelector(`[data-slot-index="${correctSlot}"]`);
+          if (correctEl && boardState[correctSlot] === null) {
+            correctEl.classList.add('correct-hint');
+            setTimeout(() => correctEl.classList.remove('correct-hint'), 500);
+          }
         }
-
-        // Coloca a peça
-        piece.placed = true;
-        boardState[slotIndex] = pieceId;
-        placedPieces++;
-        moves++;
-        updateMoveDisplay();
-        updatePiecesDisplay();
-
-        // Inicia timer no primeiro movimento
-        if (!gameActive && !gameSolved) {
-          gameActive = true;
-          startTimer();
-        }
-
-        // Re-renderiza
-        renderBoard();
-        renderTray();
-
-        // Verifica vitória
-        checkVictory();
       }
 
-      // ===================== SUPORTE A TOQUE (MOBILE) =====================
+      // ===================== TOQUE =====================
       let touchPieceId = null;
       let touchGhost = null;
 
@@ -659,7 +470,6 @@
         if (isNaN(pieceId)) return;
         touchPieceId = pieceId;
 
-        // Cria um "fantasma" visual que segue o dedo
         const rect = pieceEl.getBoundingClientRect();
         touchGhost = pieceEl.cloneNode(true);
         touchGhost.style.position = 'fixed';
@@ -670,7 +480,6 @@
         touchGhost.style.opacity = '0.8';
         touchGhost.style.pointerEvents = 'none';
         touchGhost.style.zIndex = '1000';
-        touchGhost.style.transition = 'none';
         touchGhost.style.borderRadius = '10px';
         touchGhost.style.boxShadow = '0 12px 24px rgba(0,0,0,0.7)';
         document.body.appendChild(touchGhost);
@@ -681,49 +490,36 @@
 
       function handleTouchMove(e) {
         if (!touchGhost || touchPieceId === null) return;
-        const touch = e.touches[0];
-        if (!touch) return;
-        touchGhost.style.left = (touch.clientX - 40) + 'px';
-        touchGhost.style.top = (touch.clientY - 40) + 'px';
+        const t = e.touches[0];
+        if (!t) return;
+        touchGhost.style.left = (t.clientX - 40) + 'px';
+        touchGhost.style.top = (t.clientY - 40) + 'px';
         e.preventDefault();
       }
 
       function handleTouchEnd(e) {
         if (!touchGhost || touchPieceId === null) return;
-        const touch = e.changedTouches[0];
-        if (!touch) {
-          cleanupTouch();
-          return;
-        }
+        const t = e.changedTouches[0];
+        if (!t) { cleanupTouch(); return; }
 
-        // Esconde o fantasma para ver o elemento abaixo
         touchGhost.style.display = 'none';
-        const elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        const el = document.elementFromPoint(t.clientX, t.clientY);
         touchGhost.style.display = '';
 
-        // Verifica se está sobre um slot do tabuleiro
-        const slot = elementBelow?.closest('.slot');
+        const slot = el?.closest('.slot');
         if (slot && slot.dataset.slotIndex !== undefined) {
           const slotIndex = parseInt(slot.dataset.slotIndex, 10);
-          if (!isNaN(slotIndex)) {
-            handleDrop(touchPieceId, slotIndex);
-          }
+          if (!isNaN(slotIndex)) tryPlacePiece(touchPieceId, slotIndex);
         }
-
         cleanupTouch();
         e.preventDefault();
       }
 
       function cleanupTouch() {
-        if (touchGhost && touchGhost.parentNode) {
-          touchGhost.parentNode.removeChild(touchGhost);
-        }
+        if (touchGhost?.parentNode) touchGhost.parentNode.removeChild(touchGhost);
         touchGhost = null;
         touchPieceId = null;
-        // Restaura opacidade das peças da bandeja
-        document.querySelectorAll('.tray .piece').forEach(el => {
-          el.style.opacity = '';
-        });
+        document.querySelectorAll('.tray .piece').forEach(el => el.style.opacity = '');
       }
 
       // ===================== VITÓRIA =====================
@@ -737,135 +533,80 @@
       }
 
       // ===================== CONTADORES =====================
-      function updateMoveDisplay() {
-        moveCounterEl.textContent = moves;
-      }
-
-      function updatePiecesDisplay() {
-        piecesDisplayEl.textContent = `${placedPieces}/${totalPieces}`;
-      }
-
+      function updateMoveDisplay() { moveCounterEl.textContent = moves; }
+      function updatePiecesDisplay() { piecesDisplayEl.textContent = `${placedPieces}/${totalPieces}`; }
       function formatTime(sec) {
-        const mins = Math.floor(sec / 60);
-        const s = sec % 60;
-        return `${mins}:${s < 10 ? '0' : ''}${s}`;
+        const m = Math.floor(sec / 60), s = sec % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
       }
-
-      function updateTimerDisplay() {
-        timerDisplayEl.textContent = formatTime(timerSeconds);
-      }
+      function updateTimerDisplay() { timerDisplayEl.textContent = formatTime(timerSeconds); }
 
       function startTimer() {
         if (timerInterval) return;
         if (!gameActive || gameSolved) return;
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          updateTimerDisplay();
-        }, 1000);
+        timerInterval = setInterval(() => { timerSeconds++; updateTimerDisplay(); }, 1000);
       }
+      function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+      function resetTimer() { stopTimer(); timerSeconds = 0; updateTimerDisplay(); }
 
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
-      function resetTimer() {
-        stopTimer();
-        timerSeconds = 0;
-        updateTimerDisplay();
-      }
-
-      // ===================== NOVO JOGO / REEMBARALHAR =====================
+      // ===================== NOVO JOGO =====================
       function newGame() {
-        // Reset states
         stopTimer();
         resetTimer();
         gameActive = false;
         gameSolved = false;
         victoryMessageEl.textContent = '';
-        moves = 0;
-        placedPieces = 0;
 
-        // Reconstrói peças e tabuleiro
         buildPiecesAndBoard();
         renderBoard();
         renderTray();
-        updateMoveDisplay();
-        updatePiecesDisplay();
         updateTimerDisplay();
       }
 
       function shuffleGame() {
-        // Reembaralha apenas as peças não colocadas, mantendo as já colocadas
-        // (ou reinicia tudo? Aqui vamos reiniciar tudo para simplificar)
-        // Mas o botão "Reembaralhar" pode ser útil para trocar a ordem das peças restantes
-        // Vamos apenas embaralhar as peças não colocadas
-        if (gameSolved) {
-          newGame();
-          return;
-        }
-
+        if (gameSolved) { newGame(); return; }
+        // Embaralha apenas as peças não colocadas
         const unplaced = pieces.filter(p => !p.placed);
-        // Embaralha in-place
         for (let i = unplaced.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [unplaced[i], unplaced[j]] = [unplaced[j], unplaced[i]];
         }
-        // Reorganiza array pieces mantendo as colocadas
+        // Reorganiza array: colocadas primeiro (ordem irrelevante) + não colocadas
         const placed = pieces.filter(p => p.placed);
         pieces = [...placed, ...unplaced];
+        selectedPieceId = null;
         renderTray();
-        // Reinicia timer? Não, mantém o tempo. Mas reseta a contagem de movimentos? Não.
-        // Apenas atualiza a bandeja.
       }
+
+      function setGridSize(size) { gridSize = size; totalPieces = size * size; }
 
       // ===================== INICIALIZAÇÃO =====================
       async function init() {
-        // Carrega a imagem primeiro
         await loadImage();
-        // Define dificuldade inicial 4x4
         setGridSize(4);
         newGame();
 
-        // Eventos dos botões
-        newGameBtn.addEventListener('click', () => {
-          newGame();
-        });
-        shuffleBtn.addEventListener('click', () => {
-          shuffleGame();
-        });
+        newGameBtn.addEventListener('click', newGame);
+        shuffleBtn.addEventListener('click', shuffleGame);
 
-        // Seletor de dificuldade
         difficultySelector.addEventListener('click', (e) => {
           const btn = e.target.closest('.diff-btn');
           if (!btn) return;
           const size = parseInt(btn.dataset.size, 10);
           if (isNaN(size) || size === gridSize) return;
-
-          // Atualiza classe ativa
           document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-
           setGridSize(size);
           newGame();
         });
       }
 
-      function setGridSize(size) {
-        gridSize = size;
-        totalPieces = gridSize * gridSize;
-      }
-
-      // Inicia quando o DOM estiver pronto
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
       } else {
         init();
       }
 
-      // Cleanup touch on window blur
       window.addEventListener('blur', cleanupTouch);
     })();
   </script>
